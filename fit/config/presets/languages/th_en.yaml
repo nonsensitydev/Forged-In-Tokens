@@ -1,0 +1,41 @@
+language_profile:
+  id: "th_en"
+  display_name: "Bilingual Thai + English (Code-Switch Ready)"
+  languages: ["th", "en"]
+
+data:
+  cleaners:
+    - { name: "thai_nfc", enabled: true }
+    - { name: "thai_tone_normalize", enabled: true }
+    - { name: "strip_zero_width", enabled: true }
+    - { name: "tis620_mojibake", enabled: true, max_mojibake_ratio: 0.02 }
+    - { name: "lid_router", enabled: true, min_confidence: 0.45, allow_mixed_th_en: true,
+        routes: {
+          th: ["thai_heuristics", "char_ngram_rep"],
+          en: ["english_gopher_fineweb", "word_ngram_rep"],
+          mixed: ["thai_heuristics", "char_ngram_rep"]
+        }
+      }
+    - { name: "minhash_lsh", enabled: true, shingle_mode: "auto", threshold: 0.85, num_perm: 128 }
+  tokenizer:
+    plugin: "byte_level_bpe"
+    pre_tokenizer: "bilingual_script_isolated"
+    vocab_size: 49152                 # Multiple of 64/16 for Blackwell FP8; balanced TH/EN capacity
+    sample_gb: 2.5
+    language_sampling_weights: { th: 0.55, en: 0.45 }
+    byte_fallback: true
+  packing:
+    plugin: "bos_best_fit"
+    seq_len: 2048
+    val_splits: ["th", "en", "code_switch"]
+  curriculum:
+    - { until_tokens: 8_500_000_000, weights: { th_web: 0.55, th_hq: 0.10, en_web: 0.25, en_code_hq: 0.10 } }
+    - { until_tokens: 10_000_000_000, weights: { th_web: 0.20, th_hq: 0.40, en_web: 0.15, en_code_hq: 0.25 } }
+
+telemetry_and_watchdog:
+  eval_val_splits: ["th", "en", "code_switch"]
+  probe_prompts:
+    - { id: "th_wiki", lang: "th", text: "ประเทศไทยตั้งอยู่ในภูมิภาคเอเชียตะวันออกเฉียงใต้ มีประวัติศาสตร์อันยาวนานและ" }
+    - { id: "en_reasoning", lang: "en", text: "Question: Why does ice float on liquid water instead of sinking?\nAnswer:" }
+    - { id: "th_en_codeswitch", lang: "mixed", text: "ในการเทรนโมเดล LLM บนการ์ดจอระดับ consumer สิ่งที่สำคัญที่สุดคือการจัดการ VRAM และ" }
+    - { id: "th_en_translate", lang: "mixed", text: "Translate to natural Thai:\nEnglish: Consistency beats perfection when training small language models.\nThai:" }

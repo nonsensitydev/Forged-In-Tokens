@@ -1,0 +1,36 @@
+model:
+  d_model: 1280
+  n_layers: 24
+  n_heads: 20
+  n_kv_heads: 5
+  head_dim: 64
+  mlp_hidden_dim: 3584
+  mlp_type: swiglu
+  norm_type: rmsnorm
+  norm_placement: pre
+  pos_emb: rope
+  rope_theta: 500000
+  qk_norm: false
+  tie_embeddings: true
+  z_loss_weight: 0.0
+data:
+  tokenizer:
+    vocab_size: 32768
+  packing:
+    seq_len: 2048
+    dtype: uint16
+    plugin: concat_eos
+    doc_boundary_mask: false
+precision_and_kernels:
+  compute_dtype: bfloat16
+  grad_checkpointing: "selective"
+optimizer:
+  schedule:
+    plugin: wsd
+    total_tokens: 20000000000
+    warmup_tokens: 300000000
+    decay_fraction: 0.075
+    min_lr_ratio: 0.1
+  batch:
+    target_tokens_per_step: 131072
+    micro_batch_size: 1

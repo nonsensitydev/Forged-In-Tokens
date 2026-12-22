@@ -1,0 +1,33 @@
+language_profile:
+  id: "th"
+  display_name: "Thai (Monolingual Thai-First)"
+  languages: ["th"]
+
+data:
+  cleaners:
+    - { name: "thai_nfc", enabled: true }
+    - { name: "thai_tone_normalize", enabled: true }
+    - { name: "strip_zero_width", enabled: true }
+    - { name: "tis620_mojibake", enabled: true, max_mojibake_ratio: 0.02 }
+    - { name: "thai_heuristics", enabled: true, min_chars: 120, max_chars: 200000, min_thai_affinity_hits: 2, filter_gambling_seo: true }
+    - { name: "script_ratio", enabled: true, min_thai_ratio: 0.55, max_digit_ratio: 0.25 }
+    - { name: "ngram_repetition", enabled: true, unit: "char", n: 12, max_dup_ratio: 0.20 }
+    - { name: "minhash_lsh", enabled: true, shingle_mode: "char", shingle_size: 9, threshold: 0.85, num_perm: 128 }
+  tokenizer:
+    plugin: "byte_level_bpe"
+    pre_tokenizer: "thai_native"
+    vocab_size: 32768
+    sample_gb: 2.0
+    byte_fallback: true
+  packing:
+    plugin: "bos_best_fit"
+    seq_len: 2048
+    val_splits: ["th"]
+
+telemetry_and_watchdog:
+  eval_val_splits: ["th"]
+  probe_prompts:
+    - { id: "th_wiki", lang: "th", text: "ประเทศไทยตั้งอยู่ในภูมิภาคเอเชียตะวันออกเฉียงใต้ มีประวัติศาสตร์อันยาวนานและ" }
+    - { id: "th_qa", lang: "th", text: "คำถาม: ทำไมการนอนหลับให้เพียงพอจึงสำคัญต่อสมอง?\nคำตอบ:" }
+    - { id: "th_narrative", lang: "th", text: "ในเช้าวันฝนตกกลางเดือนสิงหาคม เสียงรถไฟฟ้าที่แล่นผ่านใจกลางกรุงเทพมหานคร" }
+    - { id: "th_structured", lang: "th", text: "สรุปข้อมูลจังหวัดเชียงใหม่ในรูปแบบรายการ:\n1. ภูมิภาค:" }

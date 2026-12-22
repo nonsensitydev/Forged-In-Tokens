@@ -1,0 +1,2 @@
+google-cloud-storage>=3,<4
+huggingface-hub>=1,<3

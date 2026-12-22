@@ -1,0 +1,27 @@
+presets:
+  model: "800m_dense"
+
+model:
+  d_model: 1536
+  n_layers: 30
+  n_heads: 24
+  n_kv_heads: 6
+  head_dim: 64
+  mlp_type: "swiglu"
+  mlp_hidden_dim: 4096
+  norm_type: "rmsnorm"
+  norm_eps: 1.0e-6
+  norm_placement: "pre"
+  qk_norm: true
+  pos_emb: "rope"
+  rope_theta: 500000.0
+  tie_embeddings: true
+  z_loss_weight: 1.0e-4
+  init_scheme: "depth_scaled"
+
+optimizer:
+  schedule:
+    total_tokens: 16_000_000_000
+    warmup_tokens: 200_000_000
+  batch:
+    target_tokens_per_step: 524288

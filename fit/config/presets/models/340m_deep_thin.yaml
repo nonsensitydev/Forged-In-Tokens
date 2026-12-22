@@ -1,0 +1,27 @@
+presets:
+  model: "340m_deep_thin"
+
+model:
+  d_model: 960
+  n_layers: 30
+  n_heads: 15
+  n_kv_heads: 5
+  head_dim: 64
+  mlp_type: "swiglu"
+  mlp_hidden_dim: 2688
+  norm_type: "rmsnorm"
+  norm_eps: 1.0e-6
+  norm_placement: "pre"
+  qk_norm: true
+  pos_emb: "rope"
+  rope_theta: 500000.0
+  tie_embeddings: true
+  z_loss_weight: 1.0e-4
+  init_scheme: "depth_scaled"
+
+optimizer:
+  schedule:
+    total_tokens: 7_000_000_000
+    warmup_tokens: 100_000_000
+  batch:
+    target_tokens_per_step: 262144

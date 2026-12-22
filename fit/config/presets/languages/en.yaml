@@ -1,0 +1,31 @@
+language_profile:
+  id: "en"
+  display_name: "English (FineWeb / Gopher)"
+  languages: ["en"]
+
+data:
+  cleaners:
+    - { name: "unicode_nfc", enabled: true }
+    - { name: "strip_zero_width", enabled: true }
+    - { name: "english_gopher_fineweb", enabled: true, min_words: 50, max_words: 100000, mean_word_len: [3.0, 10.0], max_symbol_word_ratio: 0.10, max_bullet_line_ratio: 0.90, max_ellipsis_line_ratio: 0.30, min_terminal_punct_line_ratio: 0.12, min_stopword_count: 2, strip_boilerplate: true }
+    - { name: "script_ratio", enabled: true, min_latin_ratio: 0.70, max_digit_ratio: 0.25 }
+    - { name: "ngram_repetition", enabled: true, unit: "word", n: 5, max_dup_ratio: 0.20 }
+    - { name: "minhash_lsh", enabled: true, shingle_mode: "word", shingle_size: 5, threshold: 0.85, num_perm: 128 }
+  tokenizer:
+    plugin: "byte_level_bpe"
+    pre_tokenizer: "gpt4_en"
+    vocab_size: 32768
+    sample_gb: 2.0
+    byte_fallback: true
+  packing:
+    plugin: "bos_best_fit"
+    seq_len: 2048
+    val_splits: ["en"]
+
+telemetry_and_watchdog:
+  eval_val_splits: ["en"]
+  probe_prompts:
+    - { id: "en_encyclopedic", lang: "en", text: "The Industrial Revolution began in Great Britain in the late 18th century, fundamentally transforming" }
+    - { id: "en_reasoning", lang: "en", text: "Question: Why does ice float on liquid water instead of sinking?\nAnswer:" }
+    - { id: "en_technical", lang: "en", text: "When optimizing a Transformer model for a 16 GB GPU, the primary memory bottlenecks are" }
+    - { id: "en_structured", lang: "en", text: "Key differences between TCP and UDP:\n1. Connection model:" }
